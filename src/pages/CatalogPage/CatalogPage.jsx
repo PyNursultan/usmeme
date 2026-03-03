@@ -1,74 +1,56 @@
-import { useContext, useMemo, useState } from 'react';
-import FilterBar from '../../components/FilterBar/FilterBar';
-import ProductCard from '../../components/ProductCard/ProductCard';
-import { ProductContext } from '../../context/ProductContext';
-import './CatalogPage.css';
+import { useContext, useMemo, useState } from 'react'
+import FilterBar from '../../components/FilterBar/FilterBar'
+import ProductCard from '../../components/ProductCard/ProductCard'
+import { ProductContext } from '../../context/ProductContext'
+import './CatalogPage.css'
 
 function CatalogPage() {
-  const { products, loading, error, fetchProducts } = useContext(ProductContext);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
+  const { products, loading, error, fetchProducts } = useContext(ProductContext)
+  const [search, setSearch] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
 
   const filteredProducts = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-    const hasPriceFilter = maxPrice !== '';
-    const parsedPriceLimit = Number(maxPrice);
-
     return products.filter((product) => {
-      const matchesSearch = product.title.toLowerCase().includes(normalizedQuery);
-      const matchesPrice =
-        !hasPriceFilter || (!Number.isNaN(parsedPriceLimit) && product.price <= parsedPriceLimit);
-
-      return matchesSearch && matchesPrice;
-    });
-  }, [products, searchQuery, maxPrice]);
+      const matchByName = product.title.toLowerCase().includes(search.toLowerCase())
+      const matchByPrice = maxPrice === '' || product.price <= Number(maxPrice)
+      return matchByName && matchByPrice
+    })
+  }, [products, search, maxPrice])
 
   return (
     <section className="catalog">
-      <header className="catalog__header">
-        <p className="catalog__eyebrow">DummyJSON API</p>
-        <h1 className="catalog__title">Product Catalog</h1>
-        <p className="catalog__subtitle">
-          Search by title and filter by maximum price using Context API and useMemo.
-        </p>
-      </header>
+      <h1 className="catalog__title">Каталог товаров</h1>
 
       <FilterBar
-        searchValue={searchQuery}
+        searchValue={search}
         maxPrice={maxPrice}
-        onSearchChange={setSearchQuery}
+        onSearchChange={setSearch}
         onMaxPriceChange={setMaxPrice}
       />
 
-      {loading && <p className="catalog__status">Loading products...</p>}
+      {loading && <p className="catalog__status">Загрузка...</p>}
 
       {!loading && error && (
-        <div className="catalog__error-box">
+        <div className="catalog__status-box">
           <p className="catalog__status catalog__status--error">{error}</p>
-          <button className="catalog__retry-button" type="button" onClick={fetchProducts}>
-            Retry
+          <button className="catalog__button" type="button" onClick={fetchProducts}>
+            Повторить
           </button>
         </div>
       )}
 
       {!loading && !error && (
         <>
-          <p className="catalog__result-count">
-            Products found: <span className="catalog__result-value">{filteredProducts.length}</span>
-          </p>
-          {filteredProducts.length === 0 ? (
-            <p className="catalog__status">No products match the current filters.</p>
-          ) : (
-            <div className="catalog__grid">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          )}
+          <p className="catalog__count">Найдено: {filteredProducts.length}</p>
+          <div className="catalog__grid">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
         </>
       )}
     </section>
-  );
+  )
 }
 
-export default CatalogPage;
+export default CatalogPage

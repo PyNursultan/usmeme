@@ -1,36 +1,30 @@
-import './FilterBar.css';
+import './FilterBar.css'
 
 function FilterBar({ searchValue, maxPrice, onSearchChange, onMaxPriceChange }) {
-  const handlePriceChange = (event) => {
-    onMaxPriceChange(event.target.value);
-  };
-
   return (
     <section className="filter-bar">
       <label className="filter-bar__field">
-        <span className="filter-bar__label">Search by title</span>
+        <span className="filter-bar__label">Поиск по названию</span>
         <input
           className="filter-bar__input"
           type="text"
           value={searchValue}
-          placeholder="Example: iPhone"
-          onChange={(event) => onSearchChange(event.target.value)}
+          onChange={(e) => onSearchChange(e.target.value)}
         />
       </label>
 
       <label className="filter-bar__field">
-        <span className="filter-bar__label">Maximum price</span>
+        <span className="filter-bar__label">Максимальная цена</span>
         <input
           className="filter-bar__input"
           type="number"
           min="0"
           value={maxPrice}
-          placeholder="Example: 100"
-          onChange={handlePriceChange}
+          onChange={(e) => onMaxPriceChange(e.target.value)}
         />
       </label>
     </section>
-  );
+  )
 }
 
-export default FilterBar;
+export default FilterBar
